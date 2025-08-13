@@ -7,6 +7,11 @@ function TodoApp (){
     //Manejar el estado del texto de cada nueva tarea
 
     const [newTodoText, setNewTodoText] = useState('');
+
+    //Manejar el estado para cambiar o editar una tarea
+
+    const [editingId, setEditingId] = useState(null);
+    const [editingText, setEditingText] = useState("");
     
     
     //1. Utilizando useEffect para cargar las tareas almacenadas en el Local Storage. Este efecto se realiza una sola vez al cargar la aplicacion
@@ -64,6 +69,26 @@ function TodoApp (){
         setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
     };
 
+    const startEditing = (id, currentText)=>{
+        setEditingId(id);
+        setEditingText(currentText);
+    };
+
+    const saveEdit = (id)=>{
+        if (editingText.trim() === ''){
+            alert('El texto no puede estar vacio');
+            return;
+        }
+        setTodos(prevTodos =>
+            prevTodos.map(todo =>
+                todo.id === id ?  {...todo, text: editingText.trim()} : todo
+            )
+        );
+        setEditingId(null);
+        setEditingText('');
+
+    };
+
     return (
         <div>
             <h1>Lista de Tareas</h1>
@@ -91,13 +116,27 @@ function TodoApp (){
                                 checked={todo.completed}
                                 onChange={()=> toggleTodo(todo.id)}
                                 />
+                                {editingId === todo.id ? (
+                                    <>
+                                    <input
+                                    type="text"
+                                    value={editingText}
+                                    onChange={(e)=> setEditingText(e.target.value)}
+                                    />
+                                    <button onClick={()=>saveEdit(todo.id)}>Guardar</button>
+                                    <button onClick={()=>setEditingId(null)}>Cancelar</button>
+                                    </>
+                                ):(
+                                    <>
+                                        <span className={todo.completed ? 'completed' : ''}>{todo.text}</span>
+                                        <button onClick={()=> startEditing(todo.id, todo.text)}>Editar</button>
+    
+                                    </>
+                                )}
                                 
-                                <span className={todo.completed ? 'completed' : ''}>{todo.text}</span>
-
+                                
                             </div>
-                            <button
-                            onClick={()=> deleteTodo(todo.id)}
-                            >Eliminar</button>
+                            <button onClick={()=> deleteTodo(todo.id)}>Eliminar</button>
                         </li>
                     ))
                 )}
